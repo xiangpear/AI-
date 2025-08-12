@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Document</title>
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+            body {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                min-height: 100vh;
+                padding: 20px;
+            }
+            .container {
+                width: 100%;
+                max-width: 800px;
+                background-color: #fff;
+                border-radius: 8px;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+                padding: 30px;
+            }
+            .title {
+                text-align: center;
+                color: #409eff;
+                margin-bottom: 20px;
+                font-size: 28px;
+            }
+            .input-container {
+                position: relative;
+                margin-bottom: 20px;
+            }
+            .userInput {
+                width: 100%;
+                height: 200px;
+                padding: 15px;
+                border: 1px solid #dcdfe6;
+                border-radius: 5px;
+                font-size: 16px;
+                resize: vertical;
+            }
+            .userInput:focus {
+                outline: none;
+                border-color: #409eff;
+            }
+            .userInput::placeholder {
+                color: #dcdfe6;
+            }
+            .charCount {
+                position: absolute;
+                bottom: 20px;
+                right: 10px;
+                font-size: 12px;
+            }
+            .generateBtn {
+                width: 100%;
+                background-color: #409eff;
+                color: white;
+                border: none;
+                padding: 12px 20px;
+                border-radius: 5px;
+                cursor: pointer;
+                font-size: 16px;
+                transition: opacity 0.3s;
+            }
+            .generateBtn:hover {
+                opacity: 0.9;
+            }
+            .generateBtn:disabled {
+                opacity: 0.5;
+                pointer-events: none;
+            }
+            .output-container {
+                margin-top: 20px;
+            }
+            .output-container > h3 {
+                color: #409eff;
+            }
+            .output {
+                width: 100%;
+                height: 100px;
+                color: #333;
+                font-size: 16px;
+                line-height: 1.5;
+                padding: 15px;
+                border: 1px solid #ddd;
+                border-radius: 5px;
+                background-color: #eee;
+                resize: none;
+            }
+            .developer {
+                text-align: right;
+                margin-top: 20px;
+                color: #aaa;
+                font-size: 12px;
+            }
+
+            /* 移动端适配CSS */
+            @media (max-width: 768px) {
+                .container {
+                    padding: 20px;
+                }
+                .title {
+                    font-size: 24px;
+                }
+                .userInput,
+                .output {
+                    font-size: 14px;
+                    height: 150px;
+                }
+                .generateBtn {
+                    padding: 10px 15px;
+                    font-size: 14px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1 class="title">AI写作助手</h1>
+            <div class="input-container">
+                <textarea class="userInput" id="userInput" placeholder="请输入您的需求..."></textarea>
+                <div class="charCount" id="charCount">0/100</div>
+            </div>
+            <button class="generateBtn" id="generateBtn" disabled>生成</button>
+            <div class="output-container">
+                <h3>生成结果：</h3>
+                <textarea class="output" id="output" disabled></textarea>
+            </div>
+            <div class="developer">开发者：[刘相李]</div>
+        </div>
+    </body>
+    <script>
+        const userInput = document.getElementById('userInput');
+        const generateBtn = document.getElementById('generateBtn');
+        const charCount = document.getElementById('charCount');
+        const output = document.getElementById('output');
+        const maxCharCount = 100;
+
+        userInput.addEventListener('input', function () {
+            if (userInput.value.trim() !== '') {
+                generateBtn.disabled = false;
+            } else {
+                generateBtn.disabled = true;
+            }
+        });
+
+        // 生成中loading动画
+        function loadingAnimate(button) {
+            let dots = 0;
+            return setInterval(() => {
+                dots = (dots + 1) % 4;
+                generateBtn.textContent = '生成中' + '.'.repeat(dots);
+            }, 500);
+        }
+
+        // 生成AI内容点击事件
+        generateBtn.addEventListener('click', function () {
+            output.value = '';
+            generateBtn.disabled = true;
+            generateBtn.textContent = '生成中';
+            getAIResponse();
+        });
+
+        // 统计输入字符数
+        function updateCharCount() {
+            const charLength = userInput.value.length;
+            charCount.textContent = `${charLength}/${maxCharCount}`;
+            if (charLength > maxCharCount) {
+                charCount.style.color = 'red';
+                generateBtn.disabled = true;
+            } else {
+                charCount.style.color = '#ccc';
+            }
+        }
+
+        // 初始化统计输入字符数
+        updateCharCount();
+        // 监听输入框输入并统计字符数
+        userInput.addEventListener('input', updateCharCount);
+
+        // 模拟AI生成结果返回
+        function getAIResponse() {
+            const userInputText = userInput.value;
+            loadingInterval = loadingAnimate(); // 标记定时器，方便后续清理
+            const timer = setTimeout(() => {
+                const res = `根据您的输入'[${userInputText}]'，AI为您生成了以下内容：这是一段模拟的AI生成文本，展示了智能创作的可能性。您可以继续输入其他主题进行新的创作尝试。`;
+                output.value = res;
+                generateBtn.disabled = false;
+                generateBtn.textContent = '生成';
+                // 清除所有定时器
+                clearTimeout(timer);
+                clearInterval(loadingInterval);
+            }, 2000);
+        }
+    </script>
+</html>
